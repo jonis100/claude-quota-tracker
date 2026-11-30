@@ -3,6 +3,7 @@ import { QuotaService } from "./core/quotaService";
 import { StatusBarManager } from "./ui/statusBar";
 import { logger } from "./utils/logger";
 import { QuotaInfo } from "./utils/types";
+import { formatPercent, formatReset } from "./utils/format";
 import {
   ensureChromiumAvailable,
   setExtensionPath,
@@ -106,7 +107,7 @@ export function activate(context: vscode.ExtensionContext) {
         "Extension",
         "Chromium not available, skipping initial quota fetch",
       );
-      statusBarManager?.showError("Chromium required");
+      statusBarManager?.showError(vscode.l10n.t("Chromium required"));
     }
   });
 
@@ -144,7 +145,7 @@ async function refreshQuota() {
   }
 
   if (!(await ensureChromiumAvailable(vscode))) {
-    statusBarManager.showError("Chromium required");
+    statusBarManager.showError(vscode.l10n.t("Chromium required"));
     logger.error("Quota", "Chromium not available, cannot fetch quota");
     return;
   }
@@ -165,13 +166,22 @@ async function refreshQuota() {
     const errorMessage =
       error instanceof Error ? error.message : "Unknown error";
     logger.error("Quota", "Error fetching quota", error);
-    statusBarManager.showError(`Failed to fetch quota: ${errorMessage}`);
+    statusBarManager.showError(
+      vscode.l10n.t("Failed to fetch quota: {0}", errorMessage),
+    );
     vscode.window.showErrorMessage(
-      `Claude Quota: ${errorMessage}. Please check your credentials in settings.`,
+      vscode.l10n.t(
+        "Claude Quota: {0}. Please check your credentials in settings.",
+        errorMessage,
+      ),
     );
   } finally {
     isFetching = false;
   }
+}
+
+function openSettings() {
+  vscode.commands.executeCommand("workbench.action.openSettings", "claudeQuota");
 }
 
 function showQuotaDetails() {
@@ -179,18 +189,21 @@ function showQuotaDetails() {
   const sessionKey = config.get<string>("sessionKey", "");
   const organizationId = config.get<string>("organizationId", "");
 
+  const configure = vscode.l10n.t("Configure");
+  const refresh = vscode.l10n.t("Refresh");
+  const settings = vscode.l10n.t("Open Settings");
+
   if (!sessionKey || !organizationId) {
     vscode.window
       .showInformationMessage(
-        "Claude.ai credentials not configured. Would you like to set them now?",
-        "Configure",
+        vscode.l10n.t(
+          "Claude.ai credentials not configured. Would you like to set them now?",
+        ),
+        configure,
       )
       .then((selection) => {
-        if (selection === "Configure") {
-          vscode.commands.executeCommand(
-            "workbench.action.openSettings",
-            "claudeQuota",
-          );
+        if (selection === configure) {
+          openSettings();
         }
       });
     return;
@@ -199,45 +212,56 @@ function showQuotaDetails() {
   if (!currentQuota) {
     vscode.window
       .showInformationMessage(
-        'No quota data available. Click "Refresh" to fetch the latest data.',
-        "Refresh",
+        vscode.l10n.t(
+          'No quota data available. Click "Refresh" to fetch the latest data.',
+        ),
+        refresh,
       )
       .then((selection) => {
-        if (selection === "Refresh") {
+        if (selection === refresh) {
           refreshQuota();
         }
       });
     return;
   }
 
-  const percentage = currentQuota.percentage.toFixed(2);
-  const used = formatNumber(currentQuota.usage);
-  const limit = formatNumber(currentQuota.limit);
-  const remaining = formatNumber(currentQuota.remaining);
-
-  let message = `Claude Usage\n\n`;
-  message += `Used: ${used} requests\n`;
-  message += `Limit: ${limit} requests\n`;
-  message += `Remaining: ${remaining} requests\n`;
-  message += `Usage: ${percentage}%\n`;
-
-  if (currentQuota.period && currentQuota.period.type) {
-    message += `\nPeriod: ${currentQuota.period.type}`;
-    if (currentQuota.resetDate) {
-      message += `\nResets: ${currentQuota.resetDate.toLocaleString()}`;
+  // The API only returns a utilization percentage per window (no request
+  // counts), so show that rather than "requests" figures.
+  const lines: string[] = [];
+  const windows = [
+    { label: vscode.l10n.t("5-Hour Window"), data: currentQuota.fiveHour },
+    { label: vscode.l10n.t("7-Day Window"), data: currentQuota.sevenDay },
+  ];
+  for (const { label, data } of windows) {
+    if (!data) {
+      continue;
     }
+    lines.push(
+      vscode.l10n.t(
+        "{0}: {1} used ({2} remaining)",
+        label,
+        formatPercent(data.utilization),
+        formatPercent(Math.max(0, 100 - data.utilization)),
+      ),
+      vscode.l10n.t("Resets: {0}", formatReset(data.resets_at)),
+      "",
+    );
   }
 
+  // Regular notifications render on a single line; a modal dialog keeps
+  // the line breaks of its `detail` text.
   vscode.window
-    .showInformationMessage(message, "Refresh", "Open Settings")
+    .showInformationMessage(
+      vscode.l10n.t("Claude Usage"),
+      { modal: true, detail: lines.join("\n").trim() },
+      refresh,
+      settings,
+    )
     .then((selection) => {
-      if (selection === "Refresh") {
+      if (selection === refresh) {
         refreshQuota();
-      } else if (selection === "Open Settings") {
-        vscode.commands.executeCommand(
-          "workbench.action.openSettings",
-          "claudeQuota",
-        );
+      } else if (selection === settings) {
+        openSettings();
       }
     });
 }
@@ -313,10 +337,6 @@ function setupAutoRefresh() {
     logger.debug("AutoRefresh", "Auto-refresh triggered");
     refreshQuota();
   }, refreshInterval);
-}
-
-function formatNumber(num: number): string {
-  return num.toLocaleString();
 }
 
 export async function deactivate() {
