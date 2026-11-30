@@ -226,37 +226,28 @@ function showQuotaDetails() {
   }
 
   // The API only returns a utilization percentage per window (no request
-  // counts), so show that rather than "requests" figures.
-  const lines: string[] = [];
+  // counts), so show that rather than "requests" figures. Notifications
+  // render on a single line, so the windows are joined with a separator.
+  const parts: string[] = [];
   const windows = [
     { label: vscode.l10n.t("5-Hour Window"), data: currentQuota.fiveHour },
     { label: vscode.l10n.t("7-Day Window"), data: currentQuota.sevenDay },
   ];
   for (const { label, data } of windows) {
-    if (!data) {
-      continue;
+    if (data) {
+      parts.push(
+        vscode.l10n.t(
+          "{0}: {1} — resets {2}",
+          label,
+          formatPercent(data.utilization),
+          formatReset(data.resets_at),
+        ),
+      );
     }
-    lines.push(
-      vscode.l10n.t(
-        "{0}: {1} used ({2} remaining)",
-        label,
-        formatPercent(data.utilization),
-        formatPercent(Math.max(0, 100 - data.utilization)),
-      ),
-      vscode.l10n.t("Resets: {0}", formatReset(data.resets_at)),
-      "",
-    );
   }
 
-  // Regular notifications render on a single line; a modal dialog keeps
-  // the line breaks of its `detail` text.
   vscode.window
-    .showInformationMessage(
-      vscode.l10n.t("Claude Usage"),
-      { modal: true, detail: lines.join("\n").trim() },
-      refresh,
-      settings,
-    )
+    .showInformationMessage(parts.join("  ·  "), refresh, settings)
     .then((selection) => {
       if (selection === refresh) {
         refreshQuota();

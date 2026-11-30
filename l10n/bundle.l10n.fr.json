@@ -9,7 +9,7 @@
   "No quota data available. Click \"Refresh\" to fetch the latest data.": "Aucune donnée de quota. Cliquez sur « Actualiser » pour les récupérer.",
   "5-Hour Window": "Fenêtre 5 h",
   "7-Day Window": "Fenêtre 7 j",
-  "{0}: {1} used ({2} remaining)": "{0} : {1} utilisés (reste {2})",
+  "{0}: {1} — resets {2}": "{0} : {1} — réinit. {2}",
   "Resets: {0}": "Réinitialisation : {0}",
   "Claude Usage": "Utilisation Claude",
   "N/A": "N/D",
