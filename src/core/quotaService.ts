@@ -2,6 +2,11 @@ import { chromium, Browser, BrowserContext } from "playwright-core";
 import { QuotaInfo, ClaudeUsageResponse } from "../utils/types";
 import { logger } from "../utils/logger";
 
+/** `resets_at` is null for an idle window: avoid `new Date(null)` (1970). */
+function toDate(value: string | null): Date | undefined {
+  return value ? new Date(value) : undefined;
+}
+
 export class QuotaService {
   private sessionKey: string;
   private organizationId: string;
@@ -216,29 +221,29 @@ export class QuotaService {
     let utilization = 0;
     let resetDate: Date | undefined;
     let periodType = "";
-    let resetsAt = "";
+    let resetsAt: string | null = null;
 
     // Use the configured usage period preference
     if (this.usagePeriod === "5-hour" && data.five_hour) {
       utilization = data.five_hour.utilization;
-      resetDate = new Date(data.five_hour.resets_at);
+      resetDate = toDate(data.five_hour.resets_at);
       periodType = "5-hour window";
       resetsAt = data.five_hour.resets_at;
     } else if (this.usagePeriod === "7-day" && data.seven_day) {
       utilization = data.seven_day.utilization;
-      resetDate = new Date(data.seven_day.resets_at);
+      resetDate = toDate(data.seven_day.resets_at);
       periodType = "7-day window";
       resetsAt = data.seven_day.resets_at;
     } else if (data.five_hour) {
       // Fallback to 5-hour if preferred period not available
       utilization = data.five_hour.utilization;
-      resetDate = new Date(data.five_hour.resets_at);
+      resetDate = toDate(data.five_hour.resets_at);
       periodType = "5-hour window";
       resetsAt = data.five_hour.resets_at;
     } else if (data.seven_day) {
       // Fallback to 7-day if 5-hour not available
       utilization = data.seven_day.utilization;
-      resetDate = new Date(data.seven_day.resets_at);
+      resetDate = toDate(data.seven_day.resets_at);
       periodType = "7-day window";
       resetsAt = data.seven_day.resets_at;
     }

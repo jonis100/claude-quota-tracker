@@ -164,7 +164,7 @@ async function refreshQuota() {
     statusBarManager.updateQuota(currentQuota);
   } catch (error: unknown) {
     const errorMessage =
-      error instanceof Error ? error.message : "Unknown error";
+      error instanceof Error ? error.message : vscode.l10n.t("Unknown error");
     logger.error("Quota", "Error fetching quota", error);
     statusBarManager.showError(
       vscode.l10n.t("Failed to fetch quota: {0}", errorMessage),
@@ -247,7 +247,11 @@ function showQuotaDetails() {
   }
 
   vscode.window
-    .showInformationMessage(parts.join("  ·  "), refresh, settings)
+    .showInformationMessage(
+      parts.length ? parts.join("  ·  ") : vscode.l10n.t("N/A"),
+      refresh,
+      settings,
+    )
     .then((selection) => {
       if (selection === refresh) {
         refreshQuota();

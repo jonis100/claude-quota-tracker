@@ -20,6 +20,7 @@
   "7-Day Window: {0}": "Fenêtre 7 j : {0}",
   "Updated at {0} — click for details": "Mis à jour à {0} — cliquez pour le détail",
   "Error": "Erreur",
+  "Unknown error": "Erreur inconnue",
   "Loading...": "Chargement…",
   "Fetching quota information...": "Récupération du quota…",
   "{0}d {1}h": "{0} j {1} h",

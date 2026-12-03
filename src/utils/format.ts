@@ -5,7 +5,7 @@ import * as vscode from "vscode";
  * (e.g. "fr", "en", "de"), falling back to the runtime default if Intl
  * doesn't support it. The time zone is always the OS local time zone.
  */
-function getLocale(): string | undefined {
+const locale = ((): string | undefined => {
   try {
     const lang = vscode.env.language;
     return Intl.DateTimeFormat.supportedLocalesOf([lang]).length > 0
@@ -14,6 +14,11 @@ function getLocale(): string | undefined {
   } catch {
     return undefined;
   }
+})();
+
+/** The display language can't change without a window reload: computed once. */
+function getLocale(): string | undefined {
+  return locale;
 }
 
 /** Formats a percentage with the user's locale, e.g. "42.5%" / "42,5 %". */
@@ -60,10 +65,13 @@ export function formatTimeUntil(date: Date, now: number = Date.now()): string {
   return vscode.l10n.t("{0}m", minutes);
 }
 
-/** "Mon 11/30, 2:05 PM (in 2h 13m)" — or "unknown" for an invalid date. */
-export function formatReset(resetsAt: string): string {
-  const date = new Date(resetsAt);
-  if (isNaN(date.getTime())) {
+/**
+ * "Mon 11/30, 2:05 PM (in 2h 13m)" — or "unknown" for a missing or invalid
+ * date (the API returns `resets_at: null` for an idle window).
+ */
+export function formatReset(resetsAt: string | null | undefined): string {
+  const date = resetsAt ? new Date(resetsAt) : null;
+  if (!date || isNaN(date.getTime())) {
     return vscode.l10n.t("unknown");
   }
   if (date.getTime() <= Date.now()) {

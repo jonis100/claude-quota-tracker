@@ -29,35 +29,35 @@ export class StatusBarManager {
 
     if (usagePeriod === "5-hour") {
       if (quota.fiveHour) {
-        const fiveHourPct = quota.fiveHour.utilization.toFixed(0);
+        const fiveHourPct = formatPercent(quota.fiveHour.utilization, 0);
         const barLength = 10;
         const filled = Math.round(
           (quota.fiveHour.utilization / 100) * barLength,
         );
         const empty = barLength - filled;
         const bar = "█".repeat(filled) + "░".repeat(empty);
-        statusText += ` ${vscode.l10n.t("5h")} ${bar} ${fiveHourPct}%`;
+        statusText += ` ${vscode.l10n.t("5h")} ${bar} ${fiveHourPct}`;
         displayUtilization = quota.fiveHour.utilization;
       }
       if (quota.sevenDay) {
-        const sevenDayPct = quota.sevenDay.utilization.toFixed(0);
-        statusText += ` | ${vscode.l10n.t("7d")} ${sevenDayPct}%`;
+        const sevenDayPct = formatPercent(quota.sevenDay.utilization, 0);
+        statusText += ` | ${vscode.l10n.t("7d")} ${sevenDayPct}`;
       }
     } else {
       if (quota.sevenDay) {
-        const sevenDayPct = quota.sevenDay.utilization.toFixed(0);
+        const sevenDayPct = formatPercent(quota.sevenDay.utilization, 0);
         const barLength = 10;
         const filled = Math.round(
           (quota.sevenDay.utilization / 100) * barLength,
         );
         const empty = barLength - filled;
         const bar = "█".repeat(filled) + "░".repeat(empty);
-        statusText += ` ${vscode.l10n.t("7d")} ${bar} ${sevenDayPct}%`;
+        statusText += ` ${vscode.l10n.t("7d")} ${bar} ${sevenDayPct}`;
         displayUtilization = quota.sevenDay.utilization;
       }
       if (quota.fiveHour) {
-        const fiveHourPct = quota.fiveHour.utilization.toFixed(0);
-        statusText += ` | ${vscode.l10n.t("5h")} ${fiveHourPct}%`;
+        const fiveHourPct = formatPercent(quota.fiveHour.utilization, 0);
+        statusText += ` | ${vscode.l10n.t("5h")} ${fiveHourPct}`;
       }
     }
 
