@@ -1,0 +1,11 @@
+{
+  "command.refresh.title": "Claude Quota: Refresh Usage",
+  "command.showDetails.title": "Claude Quota: Show Details",
+  "configuration.title": "Claude Quota Tracker",
+  "config.sessionKey.description": "Your Claude.ai session key (from browser cookies)",
+  "config.organizationId.description": "Your Claude.ai organization ID",
+  "config.refreshInterval.description": "Auto-refresh interval in milliseconds (default: 5 minutes). Shorter intervals use more resources.",
+  "config.showInStatusBar.description": "Show quota usage in status bar",
+  "config.warningThreshold.description": "Warning threshold percentage (0-100)",
+  "config.usagePeriod.description": "Usage period to display in status bar (5-hour window or 7-day window)"
+}

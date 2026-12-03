@@ -34,48 +34,49 @@
     "onStartupFinished"
   ],
   "main": "./out/extension.js",
+  "l10n": "./l10n",
   "contributes": {
     "commands": [
       {
         "command": "claudeQuota.refresh",
-        "title": "Claude Quota: Refresh Usage"
+        "title": "%command.refresh.title%"
       },
       {
         "command": "claudeQuota.showDetails",
-        "title": "Claude Quota: Show Details"
+        "title": "%command.showDetails.title%"
       }
     ],
     "configuration": {
-      "title": "Claude Quota Tracker",
+      "title": "%configuration.title%",
       "properties": {
         "claudeQuota.sessionKey": {
           "type": "string",
           "default": "",
-          "description": "Your Claude.ai session key (from browser cookies)",
+          "description": "%config.sessionKey.description%",
           "order": 1
         },
         "claudeQuota.organizationId": {
           "type": "string",
           "default": "",
-          "description": "Your Claude.ai organization ID",
+          "description": "%config.organizationId.description%",
           "order": 2
         },
         "claudeQuota.refreshInterval": {
           "type": "number",
           "default": 300000,
-          "description": "Auto-refresh interval in milliseconds (default: 5 minutes). Shorter intervals use more resources.",
+          "description": "%config.refreshInterval.description%",
           "order": 3
         },
         "claudeQuota.showInStatusBar": {
           "type": "boolean",
           "default": true,
-          "description": "Show quota usage in status bar",
+          "description": "%config.showInStatusBar.description%",
           "order": 4
         },
         "claudeQuota.warningThreshold": {
           "type": "number",
           "default": 80,
-          "description": "Warning threshold percentage (0-100)",
+          "description": "%config.warningThreshold.description%",
           "order": 5
         },
         "claudeQuota.usagePeriod": {
@@ -85,7 +86,7 @@
             "7-day"
           ],
           "default": "5-hour",
-          "description": "Usage period to display in status bar (5-hour window or 7-day window)",
+          "description": "%config.usagePeriod.description%",
           "order": 6
         }
       }

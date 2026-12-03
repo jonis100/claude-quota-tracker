@@ -1,0 +1,11 @@
+{
+  "command.refresh.title": "Claude Quota : actualiser l'utilisation",
+  "command.showDetails.title": "Claude Quota : afficher le détail",
+  "configuration.title": "Claude Quota Tracker",
+  "config.sessionKey.description": "Votre clé de session Claude.ai (cookie du navigateur)",
+  "config.organizationId.description": "Votre identifiant d'organisation Claude.ai",
+  "config.refreshInterval.description": "Intervalle d'actualisation automatique en millisecondes (défaut : 5 minutes). Un intervalle court consomme plus de ressources.",
+  "config.showInStatusBar.description": "Afficher l'utilisation dans la barre d'état",
+  "config.warningThreshold.description": "Seuil d'alerte en pourcentage (0-100)",
+  "config.usagePeriod.description": "Période affichée dans la barre d'état (fenêtre 5 heures ou 7 jours)"
+}

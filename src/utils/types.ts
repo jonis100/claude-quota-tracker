@@ -8,26 +8,26 @@ export interface QuotaInfo {
   resetDate?: Date;
   period?: {
     type: string;
-    resets_at: string;
+    resets_at: string | null;
   };
   fiveHour?: {
     utilization: number;
-    resets_at: string;
+    resets_at: string | null;
   };
   sevenDay?: {
     utilization: number;
-    resets_at: string;
+    resets_at: string | null;
   };
 }
 
 export interface ClaudeUsageResponse {
   five_hour?: {
     utilization: number;
-    resets_at: string;
+    resets_at: string | null;
   };
   seven_day?: {
     utilization: number;
-    resets_at: string;
+    resets_at: string | null;
   };
   seven_day_oauth_apps?: Record<string, unknown>;
   seven_day_opus?: Record<string, unknown>;

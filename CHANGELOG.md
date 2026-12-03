@@ -2,6 +2,18 @@
 
 All notable changes to the "Claude Quota Tracker" extension will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+
+- **Tooltip line breaks**: the status bar tooltip is a Markdown string, where single newlines are collapsed — lines are now separated by Markdown hard breaks
+- **Details notification**: its `\n` line breaks were ignored (notifications render on a single line); it now shows the 5-hour and 7-day windows on one line instead of misleading "requests" figures (the API only returns a utilization percentage)
+- **Reset time format**: reset dates and percentages are formatted with VS Code's display language instead of the runtime default, and include the time remaining (e.g. "in 2h 13m")
+
+### Added
+
+- **Localization** via `vscode.l10n` / `package.nls`, with a French translation
+
 ## [1.0.5] - 2026-02-19
 
 ### Fixed
